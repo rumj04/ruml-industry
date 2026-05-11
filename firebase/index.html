@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Řízení úkolů - RUML Industry</title>
+    <link rel="icon" type="image/x-icon" href="img/logo.ico" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="bg-gray-900">
+    <header class="header">
+      <div class="header-row">
+        <!-- Logo -->
+        <div class="logo-main flex-shrink-0">
+          <img
+            src="img/logo2.png"
+            alt="RUML Logo"
+            style="border-radius: 25px"
+            class="mobile-only-el"
+          />
+          <img
+            src="img/logo.png"
+            alt="RUML Logo"
+            style="border-radius: 25px"
+            class="desktop-only-el"
+          />
+        </div>
+
+        <!-- Uživatel -->
+        <div class="hbtn-wrap" id="userNameWrap">
+          <button
+            id="userNameBtn"
+            class="hbtn hbtn--gray"
+            title="Přepnout profil"
+          >
+            <i class="fas fa-user-circle"></i>
+            <span id="userName" class="desktop-only"></span>
+          </button>
+          <div id="userPopup" class="user-popup hidden">
+            <button id="switchUserBtn" class="user-popup-item">
+              <i class="fas fa-sign-out-alt"></i> Přepnout profil
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard -->
+        <button id="toggleDashboard" class="hbtn" title="Produkční Dashboard">
+          <i class="fas fa-table"></i>
+        </button>
+
+        <!-- Dokončené – margin-left:auto ho tlačí doprava bez rostoucí mezery -->
+        <button
+          id="showCompletedBtn"
+          class="hbtn hbtn--green"
+          style="margin-left: auto"
+          title="Dokončené úkoly"
+        >
+          <i class="fas fa-check-circle"></i>
+          <span class="desktop-only">Dokončené</span>
+          <span id="completedCount" class="hbtn-badge desktop-only">0</span>
+        </button>
+
+        <!-- Filtr -->
+        <button id="mobileFilterBtn" class="hbtn" title="Filtrovat">
+          <i class="fas fa-filter"></i>
+          <span class="desktop-only">Filtr</span>
+        </button>
+
+        <!-- Zrušit filtry -->
+        <button
+          id="clearFiltersBtn"
+          class="hbtn hbtn--gray"
+          title="Zrušit filtry"
+          style="display: none"
+        >
+          <i class="fas fa-times"></i>
+          <span class="desktop-only">Zrušit</span>
+        </button>
+
+        <!-- Nový – mobil, editor -->
+        <button
+          id="mobileAddTaskBtn"
+          class="hbtn hbtn--blue editor-only mobile-editor-btn"
+          title="Nový úkol"
+        >
+          <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- Nový – desktop, editor -->
+        <button
+          id="global-add-task-btn"
+          class="hbtn hbtn--blue editor-only desktop-editor-btn"
+          title="Nový úkol"
+        >
+          <i class="fas fa-plus"></i>
+          <span>Nový</span>
+        </button>
+      </div>
+
+      <!-- Skryté select elementy pro JS kompatibilitu -->
+      <select id="filterAssignee" class="hidden">
+        <option value="">Všichni pracovníci</option>
+      </select>
+      <select id="filterPriority" class="hidden">
+        <option value="">Všechny priority</option>
+        <option value="high">Vysoká</option>
+        <option value="medium">Střední</option>
+        <option value="low">Nízká</option>
+      </select>
+
+      <!-- Summary cards -->
+      <div
+        id="header-summary"
+        class="summary-container desktop-summary mt-3"
+      ></div>
+    </header>
+
+    <!-- Mobile Tab Bar (Instagram style) -->
+    <nav id="mobile-tab-bar" class="mobile-tab-bar mobile-only-el">
+      <button class="tab-item active" data-status="preparing">
+        <div class="tab-count">0</div>
+        <div class="tab-label">Informace</div>
+      </button>
+      <button class="tab-item" data-status="in-progress">
+        <div class="tab-count">0</div>
+        <div class="tab-label">Výroba</div>
+      </button>
+      <button class="tab-item" data-status="review">
+        <div class="tab-count">0</div>
+        <div class="tab-label">Doprava</div>
+      </button>
+      <button class="tab-item" data-status="expedice">
+        <div class="tab-count">0</div>
+        <div class="tab-label">Expedice</div>
+      </button>
+    </nav>
+
+    <main id="kanban-board-container">
+      <div id="kanban-board" class="kanban-board"></div>
+    </main>
+
+    <!-- LOADING SPINNER -->
+    <div id="loadingSpinner" class="loading-overlay">
+      <div class="loading-spinner"></div>
+    </div>
+
+    <!-- LOGIN OVERLAY – fullscreen, nelze zavřít, blokuje vše pod sebou -->
+    <!-- FIREMNÍ LOGIN – krok 1: přihlášení do firmy -->
+    <div
+      id="companyLoginOverlay"
+      class="login-overlay hidden"
+      style="z-index: 9000; display: none"
+    >
+      <div class="login-card" style="max-width: 380px">
+        <div class="flex justify-center mb-4">
+          <img
+            src="img/logo.png"
+            alt="RUML Industry"
+            class="h-24 w-auto"
+            style="border-radius: 25px"
+          />
+        </div>
+        <h2 class="text-white font-bold text-xl text-center mb-1">
+          RUML Industry
+        </h2>
+        <p class="text-gray-400 text-sm text-center mb-8">
+          Systém řízení výroby
+        </p>
+
+        <label
+          class="block text-xs font-bold mb-1 text-gray-400 uppercase tracking-wider"
+          >Email</label
+        >
+        <input
+          type="email"
+          id="companyUsername"
+          class="form-input mb-3"
+          placeholder="info@ruml-industry.cz"
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+
+        <label
+          class="block text-xs font-bold mb-1 text-gray-400 uppercase tracking-wider"
+          >Heslo</label
+        >
+        <input
+          type="password"
+          id="companyPassword"
+          class="form-input mb-5"
+          placeholder="••••••••••••"
+          autocomplete="off"
+        />
+
+        <div
+          id="companyLoginError"
+          class="hidden text-red-400 text-sm mb-4 text-center font-semibold"
+        ></div>
+
+        <button id="companyLoginBtn" class="login-btn-primary w-full">
+          Přihlásit se <i class="fas fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- APP LOGIN – krok 2: výběr profilu a PIN -->
+    <div id="loginModal" class="login-overlay hidden" style="display: none">
+      <div class="login-card">
+        <!-- Logo -->
+        <div class="flex justify-center mb-4">
+          <img
+            src="img/logo.png"
+            alt="RUML Industry"
+            class="h-24 w-auto"
+            style="border-radius: 25px"
+          />
+        </div>
+        <p class="text-gray-400 text-sm text-center mb-8">
+          Systém řízení výroby
+        </p>
+
+        <!-- Krok 1: výběr profilu -->
+        <div id="userSelection">
+          <label
+            class="block text-xs font-bold mb-2 text-gray-400 uppercase tracking-wider"
+            >Vyberte profil</label
+          >
+          <select id="profileSelector" class="form-input mb-5">
+            <option value="">— Načítání profilů… —</option>
+          </select>
+          <button id="continueToPin" class="login-btn-primary w-full">
+            Pokračovat <i class="fas fa-arrow-right ml-2"></i>
+          </button>
+        </div>
+
+        <!-- Krok 2: PIN -->
+        <div id="pinSection" class="hidden">
+          <div
+            class="flex items-center gap-2 mb-6 cursor-pointer group"
+            id="backToUsers"
+          >
+            <i
+              class="fas fa-arrow-left text-gray-500 group-hover:text-white transition"
+            ></i>
+            <span
+              class="text-gray-500 text-sm group-hover:text-white transition"
+              >Zpět na výběr profilu</span
+            >
+          </div>
+          <p class="text-gray-300 text-sm text-center mb-1">
+            Přihlašujete se jako
+          </p>
+          <p
+            id="selectedRoleName"
+            class="font-bold text-white text-xl text-center mb-6"
+          ></p>
+          <label
+            class="block text-xs font-bold mb-2 text-gray-400 uppercase tracking-wider text-center"
+            >Zadejte PIN</label
+          >
+          <input
+            type="password"
+            id="pinInput"
+            maxlength="4"
+            inputmode="numeric"
+            class="pin-input-field"
+            placeholder="• • • •"
+            autocomplete="off"
+          />
+          <div
+            id="pinError"
+            class="hidden text-red-400 text-sm mt-3 text-center font-semibold"
+          >
+            <i class="fas fa-exclamation-circle mr-1"></i>Nesprávný PIN
+          </div>
+          <button id="confirmPin" class="login-btn-primary w-full mt-6">
+            <i class="fas fa-sign-in-alt mr-2"></i>Vstoupit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD MODAL -->
+    <div id="dashboardOverlay" class="modal">
+      <div class="modal-content max-w-4xl" style="position: relative">
+        <!-- Křížek vždy vpravo nahoře -->
+        <span id="closeDashboard" class="dashboard-close-btn">&times;</span>
+
+        <div class="mb-8 pr-10">
+          <div class="flex items-center gap-3">
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">
+              Produkční Dashboard
+            </h2>
+            <button
+              id="toggleStats"
+              class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-3 rounded-lg flex items-center gap-2 text-sm"
+              title="Detailní statistiky"
+            >
+              <i class="fas fa-chart-line"></i>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="dashboardStats"
+          class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8"
+        ></div>
+
+        <!-- Tlačítka pod dashboardem – zarovnána doleva -->
+        <div
+          class="border-t border-gray-700 pt-6 flex items-center gap-3 admin-only block-admin flex-row flex-wrap"
+        >
+          <button
+            id="openProfileMgmt"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 text-sm"
+          >
+            <i class="fas fa-users-cog"></i> Spravovat profily
+          </button>
+          <button
+            id="exportCsvBtn"
+            class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-3 rounded-lg flex items-center gap-2 text-sm"
+            title="Exportovat do CSV"
+          >
+            <i class="fas fa-file-csv"></i> Export CSV
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATISTIKY MODAL -->
+    <div id="statsOverlay" class="modal">
+      <div class="modal-content max-w-5xl" style="position: relative">
+        <span id="closeStats" class="dashboard-close-btn">&times;</span>
+
+        <div class="mb-8 pr-10">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">
+            Detailní statistiky
+          </h2>
+        </div>
+
+        <div id="statsContent" class="space-y-6"></div>
+      </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="detailModal" class="modal">
+      <div class="modal-content max-w-2xl">
+        <div class="flex justify-between items-start mb-6">
+          <div class="flex items-center gap-3 flex-grow pr-8">
+            <h2 id="detailTitle" class="text-2xl font-bold text-white"></h2>
+            <i
+              id="openEditFromDetail"
+              class="fas fa-pencil-alt text-lg cursor-pointer hover:text-blue-400 editor-only inline-editor text-gray-500"
+              title="Upravit úkol"
+            ></i>
+            <span
+              class="relative editor-only inline-editor"
+              id="deleteFromDetailWrap"
+            >
+              <i
+                id="deleteFromDetail"
+                class="fas fa-trash-alt text-lg cursor-pointer hover:text-red-400 text-gray-500"
+                title="Smazat úkol"
+              ></i>
+              <div id="deleteConfirmPopup" class="delete-confirm-popup hidden">
+                <p class="text-xs text-gray-400 mb-2 font-semibold">
+                  Opravdu smazat úkol?
+                </p>
+                <div class="flex gap-2">
+                  <button
+                    id="deleteConfirmYes"
+                    class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1 rounded-lg"
+                  >
+                    <i class="fas fa-trash-alt mr-1"></i>Smazat
+                  </button>
+                  <button
+                    id="deleteConfirmNo"
+                    class="bg-gray-600 hover:bg-gray-500 text-white text-xs font-bold px-3 py-1 rounded-lg"
+                  >
+                    Zrušit
+                  </button>
+                </div>
+              </div>
+            </span>
+            <i
+              id="restoreFromArchive"
+              class="fas fa-undo text-lg cursor-pointer hover:text-yellow-400 text-gray-500 hidden"
+              title="Vrátit do aktivních úkolů"
+            ></i>
+          </div>
+          <span
+            class="close-detail cursor-pointer text-3xl font-bold text-gray-500 hover:text-white flex-shrink-0"
+            >&times;</span
+          >
+        </div>
+        <div id="detailContent" class="space-y-4 text-gray-300">
+          <div>
+            <label class="text-xs text-gray-500 font-bold uppercase"
+              >Popis</label
+            >
+            <p
+              id="detailDesc"
+              class="bg-gray-800 p-3 rounded mt-1 whitespace-pre-wrap"
+            ></p>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-gray-500 font-bold uppercase"
+                >Přiřazeno</label
+              >
+              <p id="detailAssignee" class="text-white font-semibold mt-1"></p>
+            </div>
+            <div>
+              <label class="text-xs text-gray-500 font-bold uppercase"
+                >Termín</label
+              >
+              <p id="detailDueDate" class="text-white font-semibold mt-1"></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-gray-500 font-bold uppercase"
+                >Priorita</label
+              ><br /><span
+                id="detailPriority"
+                class="priority-tag mt-1 inline-block"
+              ></span>
+            </div>
+            <div>
+              <label class="text-xs text-gray-500 font-bold uppercase"
+                >Stav</label
+              >
+              <p id="detailStatus" class="text-white font-semibold mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Tlačítko pro dokončení (expedice → archiv) -->
+          <div
+            id="completeTaskSection"
+            class="hidden border-t border-gray-700 pt-4"
+          >
+            <button
+              id="completeTaskBtn"
+              class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg w-full flex items-center justify-center gap-2"
+            >
+              <i class="fas fa-check-circle text-xl"></i>
+              <span>Označit jako dokončené</span>
+            </button>
+          </div>
+
+          <!-- KOMENTÁŘE -->
+          <div class="border-t border-gray-700 pt-4">
+            <label class="text-xs text-gray-500 font-bold uppercase">
+              <i class="fas fa-comments mr-1"></i> Poznámky a komentáře
+            </label>
+            <div
+              id="detailComments"
+              class="mt-2 space-y-2 max-h-48 overflow-y-auto"
+            ></div>
+            <div class="flex gap-2 mt-3">
+              <input
+                type="text"
+                id="newCommentInput"
+                class="form-input flex-grow"
+                placeholder="Přidat poznámku k úkolu..."
+              />
+              <button
+                id="addCommentBtn"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm flex-shrink-0"
+              >
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- AUDIT LOG -->
+          <div class="border-t border-gray-700 pt-4">
+            <label
+              class="text-xs text-gray-500 font-bold uppercase flex items-center gap-2 cursor-pointer hover:text-gray-300 transition"
+              id="toggleAuditLog"
+            >
+              <i class="fas fa-history"></i> Historie změn
+              <i class="fas fa-chevron-down text-xs" id="auditChevron"></i>
+            </label>
+            <div
+              id="auditLogContainer"
+              class="hidden mt-2 max-h-44 overflow-y-auto"
+            >
+              <div id="detailAuditLog" class="space-y-1"></div>
+            </div>
+          </div>
+
+          <div
+            class="text-xs text-gray-500 italic border-t border-gray-700 pt-3"
+          >
+            Poslední změna: <span id="detailLastUpdate"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASK EDIT/CREATE MODAL -->
+    <div id="taskModal" class="modal">
+      <div class="modal-content">
+        <span
+          class="close-btn text-gray-500 hover:text-white text-3xl font-bold cursor-pointer"
+          >&times;</span
+        >
+        <h2 id="modalTitle" class="text-2xl font-bold mb-6 text-white">Úkol</h2>
+        <form id="taskForm">
+          <input type="hidden" id="taskId" />
+          <div class="mb-4">
+            <label class="block text-sm font-bold mb-2 text-gray-400"
+              >Název úkolu</label
+            >
+            <input type="text" id="taskTitle" required class="form-input" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-bold mb-2 text-gray-400"
+              >Popis</label
+            >
+            <textarea id="taskDesc" rows="3" class="form-input"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-sm font-bold mb-2 text-gray-400"
+                >Přiřazeno</label
+              >
+              <select id="taskAssignee" class="form-input">
+                <option value="">-- Vyberte pracovníka --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-2 text-gray-400"
+                >Termín</label
+              >
+              <input type="date" id="taskDueDate" class="form-input" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div>
+              <label class="block text-sm font-bold mb-2 text-gray-400"
+                >Priorita</label
+              >
+              <select id="taskPriority" class="form-input">
+                <option value="low">Nízká</option>
+                <option value="medium">Střední</option>
+                <option value="high">Vysoká</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-2 text-gray-400"
+                >Stav</label
+              >
+              <select id="taskStatus" class="form-input"></select>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-3 mt-8">
+            <button
+              type="button"
+              id="deleteTaskBtn"
+              class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg hidden"
+            >
+              Smazat
+            </button>
+            <button
+              type="button"
+              id="restoreFromEditBtn"
+              class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded-lg hidden flex items-center gap-2"
+            >
+              <i class="fas fa-undo"></i> Vrátit do aktivních úkolů
+            </button>
+            <div class="flex-grow"></div>
+            <button
+              type="button"
+              id="cancelModalBtn"
+              class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg"
+            >
+              Zrušit
+            </button>
+            <button
+              type="submit"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg"
+            >
+              Uložit
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- COMPLETED TASKS MODAL -->
+    <div id="completedModal" class="modal">
+      <div class="modal-content max-w-4xl">
+        <div class="flex justify-between items-center mb-6">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h2 class="text-2xl font-bold text-white">Dokončené úkoly</h2>
+            <select
+              id="archiveYearSelect"
+              class="filter-select font-bold text-white bg-gray-700 border border-gray-600 rounded-lg px-3 py-1 text-sm"
+            ></select>
+          </div>
+          <span
+            class="close-completed cursor-pointer text-3xl font-bold text-gray-500 hover:text-white"
+            >&times;</span
+          >
+        </div>
+
+        <!-- Filtry pro dokončené úkoly -->
+        <div class="flex gap-3 mb-4 flex-wrap">
+          <input
+            type="text"
+            id="completedSearchInput"
+            class="form-input flex-grow"
+            placeholder="Hledat v názvu nebo popisu..."
+          />
+          <select id="completedFilterAssignee" class="filter-select">
+            <option value="">Všichni pracovníci</option>
+          </select>
+          <select id="completedSortBy" class="filter-select">
+            <option value="date-desc">Nejnovější</option>
+            <option value="date-asc">Nejstarší</option>
+            <option value="alpha-asc">A → Z</option>
+            <option value="alpha-desc">Z → A</option>
+          </select>
+        </div>
+
+        <!-- Spinner při načítání -->
+        <div id="completedSpinner" class="hidden flex justify-center items-center py-10">
+          <div class="loading-spinner"></div>
+        </div>
+
+        <!-- Seznam dokončených úkolů -->
+        <div
+          id="completedTasksList"
+          class="space-y-2 max-h-96 overflow-y-auto"
+        ></div>
+      </div>
+    </div>
+
+    <!-- PROFILE MANAGEMENT MODAL (Admin only) -->
+    <div id="profileManagementModal" class="modal">
+      <div class="modal-content max-w-2xl">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-white">
+            Správa uživatelských profilů
+          </h2>
+          <span
+            class="close-profiles cursor-pointer text-3xl font-bold text-gray-500 hover:text-white"
+            >&times;</span
+          >
+        </div>
+
+        <div class="mb-6">
+          <button
+            id="addNewProfileBtn"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2"
+          >
+            <i class="fas fa-user-plus"></i> Přidat nový profil
+          </button>
+        </div>
+
+        <div id="profilesList" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- CUSTOM DIALOG MODAL (nahrazuje prompt/alert/confirm) -->
+    <div id="customDialogModal" class="modal" style="z-index: 2000">
+      <div class="modal-content">
+        <p
+          id="dialogMessage"
+          class="dialog-message text-white text-base mb-5 font-medium"
+        ></p>
+        <div id="dialogInputWrapper" class="hidden mb-5">
+          <input
+            id="dialogInput"
+            class="form-input text-center text-lg tracking-widest"
+          />
+        </div>
+        <div class="flex justify-center gap-3">
+          <button
+            id="dialogCancelBtn"
+            class="bg-gray-600 hover:bg-gray-500 text-white font-bold px-6 py-2 rounded-lg hidden"
+          >
+            Zrušit
+          </button>
+          <button
+            id="dialogConfirmBtn"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-lg"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE FILTER MODAL -->
+    <div id="filterModal" class="modal">
+      <div class="modal-content" style="max-width: 400px">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold text-white">
+            <i class="fas fa-filter mr-2 text-blue-400"></i>Filtrovat úkoly
+          </h2>
+          <span
+            id="closeFilter"
+            class="cursor-pointer text-3xl font-bold text-gray-500 hover:text-white"
+            >&times;</span
+          >
+        </div>
+
+        <div class="mb-5">
+          <label
+            class="block text-xs font-bold mb-2 text-gray-400 uppercase tracking-wider"
+            >Pracovník</label
+          >
+          <div class="flex items-center gap-2">
+            <select id="filterAssigneeSelect" class="form-input flex-grow">
+              <option value="">Všichni pracovníci</option>
+            </select>
+            <label
+              class="flex items-center gap-2 text-xs text-gray-400 whitespace-nowrap cursor-pointer px-3 py-2 bg-gray-800 rounded-lg"
+            >
+              <input
+                type="checkbox"
+                id="hideOthersToggle"
+                class="hidden-checkbox"
+              />
+              <span class="checkbox-custom"></span>
+              Skrýt ostatní
+            </label>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <label
+            class="block text-xs font-bold mb-2 text-gray-400 uppercase tracking-wider"
+            >Priorita</label
+          >
+          <div class="flex gap-2">
+            <button
+              class="mobile-filter-priority-btn flex-1 py-2 rounded-lg text-sm font-bold border-2 border-gray-600 text-gray-400"
+              data-priority=""
+            >
+              Vše
+            </button>
+            <button
+              class="mobile-filter-priority-btn flex-1 py-2 rounded-lg text-sm font-bold border-2 border-red-700 text-red-400"
+              data-priority="high"
+            >
+              Vysoká
+            </button>
+            <button
+              class="mobile-filter-priority-btn flex-1 py-2 rounded-lg text-sm font-bold border-2 border-yellow-700 text-yellow-400"
+              data-priority="medium"
+            >
+              Střední
+            </button>
+            <button
+              class="mobile-filter-priority-btn flex-1 py-2 rounded-lg text-sm font-bold border-2 border-green-700 text-green-400"
+              data-priority="low"
+            >
+              Nízká
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <button
+            id="filterClearBtn"
+            class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg text-sm"
+          >
+            <i class="fas fa-times mr-1"></i>Zrušit filtry
+          </button>
+          <button
+            id="filterApplyBtn"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg text-sm"
+          >
+            <i class="fas fa-check mr-1"></i>Použít
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

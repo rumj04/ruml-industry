@@ -1,0 +1,1101 @@
+/* ─── RESET & BASE ─────────────────────────────────────────────────────────── */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: "Inter", sans-serif;
+  background-color: #111827;
+  color: #f3f4f6;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── PERMISSION-BASED VISIBILITY ──────────────────────────────────────────── */
+/* admin-only  → viditelné pouze pro perm-admin                                */
+/* editor-only → viditelné pro perm-active + perm-admin (create/edit/delete)   */
+
+.admin-only,
+.editor-only {
+  display: none !important;
+}
+
+/* ── Admin (správa profilů, export) ────────────────────────────────────────── */
+body.perm-admin .admin-only {
+  display: flex !important;
+}
+body.perm-admin .admin-only.inline-admin {
+  display: inline !important;
+}
+body.perm-admin .admin-only.block-admin {
+  display: block !important;
+}
+body.perm-admin .admin-only.block-admin.flex-row {
+  display: flex !important;
+}
+
+/* ── Editor (vytváření/editace/mazání úkolů) ────────────────────────────────── */
+body.perm-active .editor-only,
+body.perm-admin .editor-only {
+  display: flex !important;
+}
+body.perm-active .editor-only.inline-editor,
+body.perm-admin .editor-only.inline-editor {
+  display: inline !important;
+}
+
+/* Mobile-only editor button */
+body.perm-active .editor-only.mobile-editor-btn,
+body.perm-admin .editor-only.mobile-editor-btn {
+  display: flex !important;
+}
+@media (min-width: 900px) {
+  body.perm-active .editor-only.mobile-editor-btn,
+  body.perm-admin .editor-only.mobile-editor-btn {
+    display: none !important;
+  }
+}
+
+/* Desktop-only editor button */
+body.perm-active .editor-only.desktop-editor-btn,
+body.perm-admin .editor-only.desktop-editor-btn {
+  display: none !important;
+}
+@media (min-width: 900px) {
+  body.perm-active .editor-only.desktop-editor-btn,
+  body.perm-admin .editor-only.desktop-editor-btn {
+    display: flex !important;
+  }
+}
+
+/* ─── HEADER LAYOUT ─────────────────────────────────────────────────────────── */
+.header {
+  background-color: #1f2937;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #374151;
+  flex-shrink: 0;
+  position: relative;
+}
+/* Barevný gradient proužek jen na desktopu */
+@media (min-width: 900px) {
+  .header {
+    padding: 0.75rem 1.5rem;
+  }
+  .header::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(
+      to right,
+      #f59e0b 0%,
+      #f59e0b 25%,
+      #3b82f6 25%,
+      #3b82f6 50%,
+      #ef4444 50%,
+      #ef4444 75%,
+      #10b981 75%,
+      #10b981 100%
+    );
+    z-index: 100;
+  }
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+.header-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ─── UNIFIED HEADER BUTTON (hbtn) ──────────────────────────────────────────── */
+.hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 2px solid #4b5563;
+  border-radius: 0.625rem;
+  background: none;
+  color: #9ca3af;
+  /* Mobil: pevná čtvercová tlačítka, žádné škálování */
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color 0.18s,
+    color 0.18s,
+    background 0.18s;
+}
+.hbtn i {
+  font-size: 1.05rem;
+}
+.hbtn:hover {
+  border-color: #6b7280;
+  color: #e5e7eb;
+}
+
+/* Varianty */
+.hbtn--green {
+  border-color: #10b981;
+  color: #10b981;
+}
+.hbtn--green:hover {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: #059669;
+}
+.hbtn--blue {
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+.hbtn--blue:hover {
+  background: rgba(59, 130, 246, 0.1);
+}
+.hbtn--gray {
+  border-color: #4b5563;
+  color: #9ca3af;
+}
+.hbtn--gray:hover {
+  border-color: #6b7280;
+  color: #e5e7eb;
+}
+
+/* Badge v dokončené */
+.hbtn-badge {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 0.7rem;
+}
+
+/* Tablet (600–899px): trochu větší */
+@media (min-width: 600px) and (max-width: 899px) {
+  .hbtn {
+    height: 48px;
+    width: 48px;
+  }
+  .hbtn i {
+    font-size: 1.2rem;
+  }
+  .header-row {
+    gap: 0.5rem;
+  }
+}
+
+/* Desktop breakpoint 900px – text, auto šířka, plný layout */
+@media (min-width: 900px) {
+  .hbtn {
+    height: 48px;
+    width: auto;
+    padding: 0 0.9rem;
+  }
+  .hbtn i {
+    font-size: 1.1rem;
+  }
+}
+
+/* desktop-only / mobile-only – breakpoint 900px */
+.desktop-only {
+  display: none !important;
+}
+@media (min-width: 900px) {
+  .desktop-only {
+    display: inline-flex !important;
+  }
+}
+
+/* Elementy viditelné jen na mobilu / jen na desktopu */
+.mobile-only-el {
+  display: block;
+}
+.desktop-only-el {
+  display: none;
+}
+.desktop-summary {
+  display: none !important;
+}
+@media (min-width: 900px) {
+  .mobile-only-el {
+    display: none !important;
+  }
+  .desktop-only-el {
+    display: block !important;
+  }
+  .desktop-summary {
+    display: flex !important;
+  }
+}
+
+/* ─── USERNAME POPUP ─────────────────────────────────────────────────────────── */
+.hbtn-wrap {
+  position: relative;
+}
+.user-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; /* zarovnání doleva – popup jde doprava od tlačítka */
+  right: auto;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 0.625rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  min-width: 160px;
+  overflow: hidden;
+}
+.user-popup-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  background: none;
+  border: none;
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.user-popup-item:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+/* ─── LOGO ───────────────────────────────────────────────────────────────────── */
+.logo-main {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.logo-main img {
+  height: 2.8rem;
+  width: auto;
+}
+@media (min-width: 900px) {
+  .logo-main img {
+    height: 4rem;
+  }
+}
+
+/* Completed badge (stará třída – zachovat pro kompatibilitu) */
+.completed-btn-badge {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+/* Stará třída – zachovat kvůli případnému použití jinde */
+.dashboard-icon-btn {
+  background: none;
+  border: 2px solid #4b5563;
+  color: #9ca3af;
+  width: 48px;
+  height: 48px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.dashboard-icon-btn i {
+  font-size: 1.4rem;
+}
+
+/* Mobilní filtr – priority tlačítka */
+.mobile-filter-priority-btn {
+  transition:
+    opacity 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+/* ─── MOBILE TAB BAR (nahoře pod headerem) ─────────────────────────────────── */
+.mobile-tab-bar {
+  display: flex;
+  background-color: #1f2937;
+  z-index: 50;
+  padding: 0.5rem 0;
+  position: relative;
+}
+/* Barevný proužek pod tab barem podle aktivní fáze */
+.mobile-tab-bar::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--active-tab-color, #3b82f6);
+  z-index: 100;
+}
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s;
+  gap: 0.25rem;
+}
+.tab-item.active {
+  color: #3b82f6;
+}
+.tab-count {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+.tab-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+/* ─── FLOATING COMPLETE DROP ZONE ──────────────────────────────────────────── */
+.complete-drop-zone {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    background 0.2s,
+    opacity 0.3s;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+}
+.complete-drop-zone.visible-on-drag {
+  opacity: 1;
+  pointer-events: all;
+}
+.complete-drop-zone:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 30px rgba(16, 185, 129, 0.6);
+}
+.complete-drop-zone.drag-over {
+  transform: scale(1.15);
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 8px 40px rgba(16, 185, 129, 0.8);
+  animation: pulse-green 0.5s infinite;
+}
+@keyframes pulse-green {
+  0%,
+  100% {
+    box-shadow: 0 8px 40px rgba(16, 185, 129, 0.8);
+  }
+  50% {
+    box-shadow: 0 12px 50px rgba(16, 185, 129, 1);
+  }
+}
+
+.floating-complete-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5);
+}
+.floating-complete-btn:active {
+  transform: scale(0.95);
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .kanban-board {
+    display: block; /* Na mobilu jeden sloupec */
+    padding: 1rem;
+    padding-bottom: 100px; /* Prostor pro floating button */
+  }
+  .kanban-column {
+    display: none; /* Skryj všechny sloupce */
+    min-width: 100%;
+    margin-bottom: 0;
+    height: auto;
+    max-height: none;
+  }
+  .kanban-column.active-mobile {
+    display: flex; /* Zobraz jen aktivní */
+  }
+  .task-list {
+    max-height: calc(
+      100vh - 200px
+    ); /* Mobile: header (70px) + tab bar (60px) + padding */
+    overflow-y: auto;
+    padding-bottom: 120px; /* Více prostoru pro floating button */
+  }
+  .complete-drop-zone {
+    width: 70px;
+    height: 70px;
+    bottom: 15px;
+    right: 15px;
+  }
+}
+
+/* Střední šířka (900–1150px): 2×2 grid místo přetékajících 4 sloupců */
+@media (min-width: 900px) and (max-width: 1150px) {
+  .kanban-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .kanban-column {
+    min-width: 0;
+    max-height: calc(50vh - 60px);
+  }
+}
+
+/* ─── FILTRY ────────────────────────────────────────────────────────────────── */
+.filter-select {
+  background-color: #374151;
+  border: 1px solid #4b5563;
+  border-radius: 0.5rem;
+  color: #d1d5db;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.filter-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+.filter-select-compact {
+  background-color: transparent;
+  border: none;
+  color: #d1d5db;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  max-width: 150px;
+}
+.filter-select-compact:focus {
+  outline: none;
+}
+.filter-clear-btn {
+  background-color: #4b5563;
+  color: #d1d5db;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.filter-clear-btn:hover {
+  background-color: #6b7280;
+}
+
+/* Custom checkbox */
+.hidden-checkbox {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.checkbox-custom {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #6b7280;
+  border-radius: 3px;
+  background-color: transparent;
+  transition: all 0.2s;
+  position: relative;
+}
+.hidden-checkbox:checked + .checkbox-custom {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+}
+.hidden-checkbox:checked + .checkbox-custom::after {
+  content: "✓";
+  position: absolute;
+  top: -2px;
+  left: 2px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* ─── SUMMARY STRIP ─────────────────────────────────────────────────────────── */
+.summary-container {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  flex-shrink: 0;
+}
+.summary-card {
+  background-color: #374151;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  flex: 1 1 0%;
+  min-width: 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.summary-card .count {
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+.summary-card .title {
+  font-size: 0.7rem;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+.summary-card-add {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 0.75rem;
+}
+
+/* ─── MAIN / BOARD ──────────────────────────────────────────────────────────── */
+main {
+  flex-grow: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+.kanban-board {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  align-items: stretch;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.kanban-column {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 280px); /* Výška mínus header a summary */
+}
+.column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0;
+  border-bottom: 2px solid #374151;
+  position: sticky;
+  top: 0;
+  background-color: #111827;
+  z-index: 10;
+  padding-top: 0.5rem;
+}
+.task-list {
+  flex-grow: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem 0;
+  padding-bottom: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  /* Skryj scrollbar ale ponechej funkcionalitu */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.task-list::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* ─── TASK CARDS ────────────────────────────────────────────────────────────── */
+.task-card {
+  background-color: #1f2937;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
+  border: 1px solid transparent;
+  position: relative;
+}
+.task-card:hover {
+  transform: translateY(-2px);
+  background-color: #2d3748;
+  border-color: #4a5568;
+}
+.task-card.dragging {
+  opacity: 0.5;
+  transform: rotate(2deg);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+.task-card.problem-active {
+  border: 2px solid #ef4444;
+  background-color: #451a1a;
+}
+
+/* Filtrované (skryté) karty – zůstanou v DOMu pro D&D, jen jsou průhledné */
+.task-filtered {
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+/* Zkrácení dlouhého popisu na kartě */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ─── ANDON ICON ────────────────────────────────────────────────────────────── */
+.problem-icon {
+  color: #4b5563;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: color 0.2s;
+}
+.problem-icon:hover {
+  color: #ef4444;
+}
+.problem-icon.active {
+  color: #ef4444;
+  animation: pulse-red 2s infinite;
+}
+@keyframes pulse-red {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+/* Complete task icon (expedice) */
+.complete-task-icon {
+  font-size: 1.25rem;
+  transition: all 0.2s;
+}
+.complete-task-icon:hover {
+  transform: scale(1.15);
+}
+
+/* ─── PRIORITY TAGS ─────────────────────────────────────────────────────────── */
+.priority-tag {
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.priority-tag.low {
+  background: #10b981;
+  color: white;
+}
+.priority-tag.medium {
+  background: #f59e0b;
+  color: white;
+}
+.priority-tag.high {
+  background: #ef4444;
+  color: white;
+}
+
+/* ─── DEADLINE BADGE ────────────────────────────────────────────────────────── */
+.deadline-badge {
+  display: flex;
+  align-items: center;
+}
+.deadline-ok {
+  color: #6b7280;
+}
+.deadline-soon {
+  color: #f59e0b;
+  font-weight: 600;
+}
+.deadline-overdue {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+/* ─── MODALS ────────────────────────────────────────────────────────────────── */
+.dashboard-close-btn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: bold;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.15s;
+  z-index: 10;
+}
+.dashboard-close-btn:hover {
+  color: #fff;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.modal::-webkit-scrollbar {
+  display: none;
+}
+.modal-content {
+  background: #1f2937;
+  margin: 4% auto;
+  padding: 2.5rem;
+  border-radius: 1rem;
+  width: 90%;
+  max-width: 560px;
+  border: 1px solid #374151;
+  position: relative;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.modal-content::-webkit-scrollbar {
+  display: none;
+}
+.modal-content.max-w-2xl {
+  max-width: 680px;
+}
+.modal-content.max-w-4xl {
+  max-width: 820px;
+}
+/* Vnitřní scrollovatelné oblasti uvnitř modálů */
+.modal * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.modal *::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── FORM INPUTS ───────────────────────────────────────────────────────────── */
+.form-input {
+  background: #374151;
+  border: 1px solid #4a5568;
+  border-radius: 0.5rem;
+  color: white;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  margin-top: 0.25rem;
+  box-sizing: border-box;
+  font-size: 0.9rem;
+  transition: border-color 0.15s;
+}
+.form-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+.form-input::placeholder {
+  color: #6b7280;
+}
+
+/* ─── STATS CARDS ───────────────────────────────────────────────────────────── */
+.stat-card {
+  background: #111827;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid #374151;
+  text-align: center;
+}
+.stat-value {
+  font-size: 2.25rem;
+  font-weight: bold;
+  display: block;
+}
+.stat-label {
+  color: #9ca3af;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+/* ─── PIN INPUT ─────────────────────────────────────────────────────────────── */
+.pin-input-field {
+  background: #111827;
+  border: 2px solid #374151;
+  color: white;
+  text-align: center;
+  font-size: 2rem;
+  letter-spacing: 0.5rem;
+  width: 180px;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  display: block;
+  margin: 1rem auto;
+  transition: border-color 0.15s;
+}
+.pin-input-field:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+/* ─── KOMENTÁŘE ─────────────────────────────────────────────────────────────── */
+.comment-entry {
+  background: #111827;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid #3b82f6;
+}
+
+/* ─── AUDIT LOG ─────────────────────────────────────────────────────────────── */
+.audit-entry {
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #1f2937;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.audit-entry:last-child {
+  border-bottom: none;
+}
+
+/* ─── LOADING SPINNER ───────────────────────────────────────────────────────── */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(2px);
+  transition: opacity 0.3s;
+}
+.loading-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(99, 179, 237, 0.2);
+  border-top-color: #63b3ed;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.login-overlay.hidden {
+  display: none;
+}
+.login-card {
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 1.25rem;
+  padding: 2.5rem 2rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+}
+@media (max-width: 480px) {
+  .login-card {
+    padding: 2rem 1.25rem;
+    border-radius: 1rem;
+  }
+}
+.login-btn-primary {
+  background: #3b82f6;
+  color: white;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.625rem;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition:
+    background 0.15s,
+    transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-btn-primary:hover {
+  background: #2563eb;
+}
+.login-btn-primary:active {
+  transform: scale(0.98);
+}
+#auditChevron {
+  transition: transform 0.2s;
+}
+
+/* ─── COLUMN COLOR STRIPE ───────────────────────────────────────────────────── */
+.column-stripe {
+  display: none; /* SKRYTO - barevný proužek je teď v header::after */
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* ─── ANDON BUTTON ON CARD ──────────────────────────────────────────────────── */
+.andon-card-btn {
+  background: none;
+  border: none;
+  padding: 0.2rem 0.35rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  color: #4b5563;
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.andon-card-btn:hover {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.1);
+}
+.andon-card-btn.active {
+  color: #ef4444;
+  animation: pulse-red 2s infinite;
+}
+
+/* ─── MOBILE MOVE ARROWS ────────────────────────────────────────────────────── */
+.mobile-move-arrows {
+  display: none; /* Skryto na desktopu */
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #374151;
+  gap: 0.75rem;
+  justify-content: center;
+}
+@media (max-width: 900px) {
+  .mobile-move-arrows {
+    display: flex; /* Zobraz na mobilu/tabletu */
+  }
+}
+.mobile-arrow-btn {
+  background-color: #374151;
+  border: 1px solid #4b5563;
+  color: #9ca3af;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+.mobile-arrow-btn:hover:not(:disabled) {
+  background-color: #4b5563;
+  color: #fff;
+  border-color: #3b82f6;
+}
+.mobile-arrow-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.mobile-arrow-left i {
+  order: -1;
+}
+.mobile-arrow-right i {
+  order: 1;
+}
+
+/* ─── EDIT MODAL CLOSE BTN ──────────────────────────────────────────────────── */
+/* Zarovnání křížku vpravo nahoře stejně jako v dashboardu */
+.close-btn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: bold;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.15s;
+  z-index: 10;
+}
+.close-btn:hover {
+  color: #fff;
+}
+
+/* ─── DELETE CONFIRM POPUP ───────────────────────────────────────────────────── */
+.delete-confirm-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 0.625rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 300;
+  padding: 0.75rem;
+  white-space: nowrap;
+}
+
+/* ─── CUSTOM DIALOG ─────────────────────────────────────────────────────────── */
+.dialog-message {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+#customDialogModal .modal-content {
+  max-width: 420px;
+  text-align: center;
+}
